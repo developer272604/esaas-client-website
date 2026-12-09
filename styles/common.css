@@ -943,3 +943,37 @@
   place-items: center;
   overflow: hidden;
 }
+
+/* footer newsletter form and social icon row */
+.nl {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nl input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+.nl .btn {
+  border-radius: 10px;
+  min-height: 42px;
+}
+.soc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.soc a {
+  color: inherit;
+  display: grid;
+  place-items: center;
+}
+.soc a:hover {
+  color: var(--primary);
+}

@@ -5,10 +5,15 @@
   never sit on top of the shop.
 */
 
-/* A safety net only. The causes of overflow are fixed where they happen. */
-html,
-body {
-  overflow-x: clip;
+/* A safety net only, and only below the width this file's rules are for. The causes of overflow
+   are fixed where they happen. Desktop never gets this: overflow-x on html/body stops
+   `position: sticky` working for every descendant on the page, a well-known cross-browser quirk,
+   and desktop is exactly where the category sidebar and the checkout summary rely on sticky. */
+@media (max-width: 860px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
 }
 
 /* ---------- long text never stretches the page ---------- */

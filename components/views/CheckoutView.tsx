@@ -16,6 +16,7 @@ import { Txt, useNameOf } from '@/components/demo/Txt';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { AddressForm, OrderSummary, PaymentOptions, ShippingOptions } from '@/components/checkout/parts';
 import { inr } from '@/lib/format';
+import { getStaticCatalogData, type CatalogData } from '@/lib/catalog/data';
 
 const LABELS: Record<keyof CheckoutErrors, string> = {
   name: 'Full name', phone: 'Mobile number', addr: 'Address', city: 'City', pin: 'Pincode', state: 'State',
@@ -29,6 +30,38 @@ const STEPS = [
 ];
 
 export function CheckoutView() {
+  const catalog = getStaticCatalogData();
+  return catalog ? <HostedCheckout catalog={catalog} /> : <PreviewCheckout />;
+}
+
+function HostedCheckout({ catalog }: { catalog: CatalogData }) {
+  const lines = useCartStore((s) => s.lines);
+  useDocumentTitle('Checkout');
+  const store = catalog.meta.store_slug;
+  const selected = lines.map((line) => {
+    const product = catalog.products.find((row) => String(row.id) === String(line.id));
+    const variants = [...(product?.variants ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const variant = variants[line.o];
+    return variant && { id: variant.id, quantity: line.qty };
+  });
+  if (!lines.length) return <EmptyState emoji="🛒" title="Nothing to check out" text="Add something to your cart first." page />;
+  if (!store || selected.some((line) => !line)) {
+    return <EmptyState emoji="🛒" title="Your cart needs an update" text="Return to the shop and add the current product options before checking out." page />;
+  }
+  const query = new URLSearchParams();
+  for (const item of selected) {
+    if (item) query.append('item', `${item.id}:${item.quantity}`);
+  }
+  const origin = (process.env.NEXT_PUBLIC_CHECKOUT_ORIGIN || 'https://esaas-admin.devduox.in').replace(/\/+$/, '');
+  const href = `${origin}/checkout/${encodeURIComponent(store)}?${query}`;
+  return <section className="wrap py-12">
+    <h1 className="text-3xl font-semibold">Checkout</h1>
+    <p className="my-4 text-sm">Continue to confirm your delivery address and review the current total before paying.</p>
+    <a className="btn inline-flex rounded-[var(--radius-btn)] bg-[var(--primary)] px-5 py-3 font-semibold text-[var(--on-primary)]" href={href}>Continue to secure checkout</a>
+  </section>;
+}
+
+function PreviewCheckout() {
   const { product, freeShipAt } = useCatalog();
   const nameOf = useNameOf();
   const router = useRouter();

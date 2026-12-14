@@ -16,7 +16,7 @@ import { Txt, useNameOf } from '@/components/demo/Txt';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { AddressForm, OrderSummary, PaymentOptions, ShippingOptions } from '@/components/checkout/parts';
 import { inr } from '@/lib/format';
-import { getStaticCatalogData, type CatalogData } from '@/lib/catalog/data';
+import type { CatalogData } from '@/lib/catalog/data';
 
 const LABELS: Record<keyof CheckoutErrors, string> = {
   name: 'Full name', phone: 'Mobile number', addr: 'Address', city: 'City', pin: 'Pincode', state: 'State',
@@ -30,8 +30,8 @@ const STEPS = [
 ];
 
 export function CheckoutView() {
-  const catalog = getStaticCatalogData();
-  return catalog ? <HostedCheckout catalog={catalog} /> : <PreviewCheckout />;
+  const { data } = useCatalog();
+  return data ? <HostedCheckout catalog={data} /> : <PreviewCheckout />;
 }
 
 function HostedCheckout({ catalog }: { catalog: CatalogData }) {
@@ -39,7 +39,7 @@ function HostedCheckout({ catalog }: { catalog: CatalogData }) {
   useDocumentTitle('Checkout');
   const store = catalog.meta.store_slug;
   const selected = lines.map((line) => {
-    const product = catalog.products.find((row) => String(row.id) === String(line.id));
+    const product = catalog.products.find((row) => row.slug === line.id);
     const variants = [...(product?.variants ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const variant = variants[line.o];
     return variant && { id: variant.id, quantity: line.qty };

@@ -6,6 +6,7 @@ import type { Category, Product, Template } from '@/lib/types';
 
 export type Catalog = {
   template: Template;
+  data: CatalogData | null;
   ready: boolean;
   freeShipAt: number;
   products: Product[];
@@ -14,11 +15,12 @@ export type Catalog = {
   search: (q: string) => Product[];
 };
 
-const CatalogContext = createContext({ template: herbal, ready: true });
-const configuredStore = getStaticCatalogData()?.meta;
+const initialCatalog = getStaticCatalogData();
+const CatalogContext = createContext({ data: initialCatalog, ready: true });
+const configuredStore = initialCatalog?.meta;
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [template, setTemplate] = useState(herbal);
+  const [data, setData] = useState(initialCatalog);
 
   const [ready, setReady] = useState(!configuredStore?.store_slug);
 
@@ -36,8 +38,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         const response = await fetch('/store-catalog', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) });
         if (!response.ok) return;
         const body: { data?: Pick<CatalogData, 'products' | 'categories'>; meta?: CatalogData['meta'] } = await response.json();
-        if (body.meta && body.meta.store_id === id && Array.isArray(body.data?.products) && Array.isArray(body.data.categories)) {
-          setTemplate(catalogTemplate({ ...body.data, meta: body.meta }));
+        if (body.meta && body.meta.store_id === id && body.meta.store_slug === slug && Array.isArray(body.data?.products) && Array.isArray(body.data.categories)) {
+          setData({ ...body.data, meta: body.meta });
         }
       } catch {
         // Keep the last successful catalog when the API is unreachable.
@@ -57,15 +59,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return createElement(CatalogContext.Provider, { value: { template, ready } }, children);
+  return createElement(CatalogContext.Provider, { value: { data, ready } }, children);
 }
 
 export function useCatalog(): Catalog {
-  const { template, ready } = useContext(CatalogContext);
+  const { data, ready } = useContext(CatalogContext);
   return useMemo(() => {
+    const template = data ? catalogTemplate(data) : herbal;
     const category = (slug: string) => template.cats.find((c) => c.slug === slug);
     return {
       template,
+      data,
       ready,
       freeShipAt: template.freeShipAt,
       products: template.products,
@@ -78,5 +82,5 @@ export function useCatalog(): Catalog {
         ) : [];
       },
     };
-  }, [template, ready]);
+  }, [data, ready]);
 }

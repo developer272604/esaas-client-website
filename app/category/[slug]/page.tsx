@@ -34,7 +34,7 @@ export default async function CategoryPage({ params }: Props) {
     notFound();
   }
 
-  const products = herbal.products.filter((p) => p.cat === slug);
+  const products = herbal.products.filter((p) => (p.categorySlugs ?? [p.cat]).includes(slug));
   const ld = [
     breadcrumbLd([
       { name: 'Home', path: '/' },

@@ -27,7 +27,7 @@ export function CategoryView({ slug }: { slug: string }) {
       </div>
     );
   }
-  const allInCat = products.filter((p) => p.cat === slug);
+  const allInCat = products.filter((p) => (p.categorySlugs ?? [p.cat]).includes(slug));
   const items = subcat ? allInCat.filter((p) => p.subcat === subcat) : allInCat;
   const subObj = c.subcategories?.find((s) => s.slug === subcat);
 

@@ -81,6 +81,10 @@ export type Product = {
   /** False when every variant is sold out. Unknown (demo catalogue) counts as in stock. */
   inStock?: boolean;
   optionAvailability?: boolean[];
+  optionPrices?: number[];
+  optionMrps?: number[];
+  optionSkus?: string[];
+  categorySlugs?: string[];
   /** Search result title set in the admin's product editor; falls back to the name. */
   seoTitle?: string;
   /** Last change, ISO date, for the sitemap. */

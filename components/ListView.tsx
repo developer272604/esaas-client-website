@@ -93,11 +93,11 @@ export function ListView({ title, blurb, items, trail, emptyText, titleId, blurb
       template.cats.map((c) => ({
         slug: c.slug,
         name: c.name,
-        count: products.filter((p) => p.cat === c.slug).length,
+        count: products.filter((p) => (p.categorySlugs ?? [p.cat]).includes(c.slug)).length,
         subcategories: c.subcategories?.map((sub) => ({
           slug: sub.slug,
           name: sub.name,
-          count: products.filter((p) => p.cat === c.slug && p.subcat === sub.slug).length,
+          count: products.filter((p) => (p.categorySlugs ?? [p.cat]).includes(c.slug) && p.subcat === sub.slug).length,
         })),
       })),
     [template, products],

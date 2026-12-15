@@ -21,6 +21,7 @@
 import rawCatalog from '../../public/products.json';
 
 export interface ProductVariant {
+  option_values?: Record<string, string> | null;
   id: number;
   sku: string;
   title: string | null;
@@ -64,6 +65,7 @@ export interface Product {
   hsn_code: string | null;
   gst_rate: number | null;
   category: ProductCategory | null;
+  categories?: ProductCategory[];
   variants: ProductVariant[];
   images: ProductImage[];
   updated_at: string | null;
@@ -129,6 +131,10 @@ export function adaptProductToOldFormat(p: Product): import('@/lib/types').Produ
   const base = variants[0];
   const basePrice = base?.price ?? 0;
   const baseMrp = base?.mrp ?? basePrice;
+  const optionLabel = (variant: ProductVariant) => {
+    const values = Object.values(variant.option_values ?? {}).filter(Boolean).join(' / ');
+    return variant.title && variant.title !== 'Default' ? variant.title : values || variant.sku;
+  };
 
   const images = [...p.images]
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
@@ -139,7 +145,7 @@ export function adaptProductToOldFormat(p: Product): import('@/lib/types').Produ
     variants.length > 1
       ? {
           label: 'Option',
-          values: variants.map((v) => v.title || v.sku),
+          values: variants.map(optionLabel),
           mult: variants.map((v) => (basePrice ? v.price / basePrice : 1)),
           mrpMult: variants.map((v) => (baseMrp ? v.mrp / baseMrp : 1)),
         }
@@ -151,6 +157,7 @@ export function adaptProductToOldFormat(p: Product): import('@/lib/types').Produ
     // URL" field on the admin's product editor.
     id: p.slug,
     cat: p.category?.slug ?? 'other',
+    categorySlugs: p.categories?.map((category) => category.slug),
     name: p.name,
     price: basePrice,
     mrp: baseMrp,
@@ -168,6 +175,9 @@ export function adaptProductToOldFormat(p: Product): import('@/lib/types').Produ
     sku: base?.sku || undefined,
     brand: p.brand || undefined,
     inStock: variants.some((v) => v.in_stock ?? (v.stock ?? 0) > 0),
+    optionPrices: variants.map((variant) => variant.price),
+    optionMrps: variants.map((variant) => variant.mrp),
+    optionSkus: variants.map((variant) => variant.sku),
     optionAvailability: variants.map((v) => v.in_stock ?? (v.stock ?? 0) > 0),
     seoTitle: p.seo_title || undefined,
     updatedAt: p.updated_at || undefined,

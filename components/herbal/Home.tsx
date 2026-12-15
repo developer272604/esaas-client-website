@@ -295,7 +295,7 @@ export function OtFirstCategoryRail() {
   const { template, products } = useCatalog();
   const category = template.cats[0];
   if (!category) return null;
-  const items = products.filter((p) => p.cat === category.slug).slice(0, 10);
+  const items = products.filter((p) => (p.categorySlugs ?? [p.cat]).includes(category.slug)).slice(0, 10);
   if (!items.length) return null;
   return (
     <Reveal className="ot-rail">

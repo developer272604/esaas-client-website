@@ -122,7 +122,7 @@ function ProductDetail({ id, products, category, freeShipAt }: { id: string; pro
           </div>
           <PincodeCheck />
           <div className="pmeta">
-            <span>SKU: {p.id.toUpperCase()}</span>
+            <span>SKU: {p.optionSkus?.[opt] ?? p.sku ?? p.id.toUpperCase()}</span>
             {tags && <span>Tags: {tags}</span>}
             <button type="button" className="linkbtn" onClick={share}>
               <Icon name="share" size={14} /> Share

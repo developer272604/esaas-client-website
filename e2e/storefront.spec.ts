@@ -71,13 +71,23 @@ test.describe('storefront', () => {
     await expect(page.locator('main')).not.toContainText('Nothing in your cart');
   });
 
-  test('checkout shows the delivery form when the cart has items', async ({ page }) => {
+  test('checkout hands the selected variant and quantity to hosted checkout', async ({ page }) => {
     await page.goto(firstProductPath());
     await page.getByRole('button', { name: 'Add to cart' }).first().click();
     await page.goto('/checkout');
-    await expect(page.getByLabel(/Full name/i)).toBeVisible();
-    await expect(page.getByLabel(/Mobile number/i)).toBeVisible();
+    const hostedCheckout = page.getByRole('link', { name: 'Continue to secure checkout' });
+    await expect(hostedCheckout).toBeVisible();
+    const url = new URL((await hostedCheckout.getAttribute('href'))!);
+    expect(url.pathname).toMatch(/^\/checkout\/[^/]+$/);
+    expect(url.searchParams.getAll('item')).toEqual([expect.stringMatching(/^[1-9]\d*:1$/)]);
     await expectNoSidewaysScroll(page);
+  });
+
+  test('default build hides demo accounts and local order history', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toHaveCount(0);
+    await page.goto('/orders');
+    await expect(page.getByRole('heading', { name: 'Online order history is unavailable' })).toBeVisible();
   });
 
   test('search finds products', async ({ page }) => {

@@ -1,5 +1,6 @@
 "use client";
 import Link from '@/components/common/Link';
+import { demoCommerceEnabled } from '@/lib/demo-commerce';
 import { useCatalog } from '@/lib/hooks';
 import { Txt, useText } from '@/components/demo/Txt';
 import { useUiStore } from '@/store/ui';
@@ -57,7 +58,7 @@ export function Footer() {
           <div>
             <h2 className="fh">Help</h2>
             <ul>
-              <li><Link href="/orders">Track an order</Link></li>
+              {demoCommerceEnabled && <li><Link href="/orders">Track an order</Link></li>}
               <li><button type="button" className="linkbtn" onClick={openCart}>Your cart</button></li>
               <li><button type="button" className="linkbtn" onClick={openWishlist}>Wishlist</button></li>
               <li><Link href="/returns">7-day easy returns</Link></li>

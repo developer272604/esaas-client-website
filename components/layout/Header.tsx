@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
+import { demoCommerceEnabled } from '@/lib/demo-commerce';
 import Link from '@/components/common/Link';
 import { usePathname } from '@/lib/nav';
 import { useCatalog } from '@/lib/hooks';
@@ -72,7 +73,7 @@ function DefaultHeader() {
         </nav>
         <SearchBox />
         <div className="acts">
-          <AccountMenu />
+          {demoCommerceEnabled && <AccountMenu />}
           <button type="button" className="icon" aria-label={`Wishlist, ${wishCount} item${wishCount === 1 ? '' : 's'}`} aria-haspopup="dialog" aria-expanded={wishlistOpen} onClick={openWishlist}>
             <Icon name="heart" />
             {wishCount > 0 && <span className="badge">{wishCount}</span>}
@@ -90,7 +91,7 @@ function DefaultHeader() {
           </Link>
         ))}
         <Link href="/shop">All products</Link>
-        <Link href="/orders">My orders</Link>
+        {demoCommerceEnabled && <Link href="/orders">My orders</Link>}
       </nav>
     </header>
   );

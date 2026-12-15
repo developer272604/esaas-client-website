@@ -34,6 +34,8 @@ jobs:
       # Builds from the committed public/products.json (no STORE_SLUG here, so nothing is
       # fetched from the live API). NEXT_PUBLIC_SITE_URL comes from .env.production.
       - name: Build static site
+        env:
+          NEXT_PUBLIC_DEMO_COMMERCE: 'true'
         run: npx next build
 
       - name: SEO checks on the built pages

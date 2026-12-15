@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useState } from 'react';
+import { demoCommerceEnabled } from '@/lib/demo-commerce';
 import { useRouter } from '@/lib/nav';
 import { useCatalog } from '@/lib/hooks';
 import { COUPONS, computeTotals, normaliseCoupon, toPriced, unitPrice } from '@/lib/pricing';
@@ -31,7 +32,12 @@ const STEPS = [
 
 export function CheckoutView() {
   const { data } = useCatalog();
-  return data ? <HostedCheckout catalog={data} /> : <PreviewCheckout />;
+  if (data) return <HostedCheckout catalog={data} />;
+  if (demoCommerceEnabled) return <PreviewCheckout />;
+  return <section className="wrap py-12">
+    <h1 className="text-3xl font-semibold">Checkout unavailable</h1>
+    <p className="my-4">Please try again later.</p>
+  </section>;
 }
 
 function HostedCheckout({ catalog }: { catalog: CatalogData }) {

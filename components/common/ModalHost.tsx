@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { demoCommerceEnabled } from '@/lib/demo-commerce';
 import { usePathname } from '@/lib/nav';
 import { useUiStore } from '@/store/ui';
 import { AuthModal } from '@/components/auth/AuthModal';
@@ -17,7 +18,7 @@ export function ModalHost() {
   }, [busy, pathname]);
 
   if (!modal || modal.t === 'shot') return null;
-  if (modal.t === 'auth') return <AuthModal />;
+  if (modal.t === 'auth') return demoCommerceEnabled ? <AuthModal /> : null;
 
   if (modal.t === 'confirm') {
     return (
